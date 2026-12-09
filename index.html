@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Stock Radar</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:18px;
+  background:#101827;
+  color:#e5e7eb;
+  font-family:Arial,sans-serif;
+}
+h1 { color:#38bdf8; margin-bottom:5px; }
+.subtitle { color:#94a3b8; font-size:13px; }
+.notice {
+  background:#422006;
+  color:#fde68a;
+  padding:12px;
+  border-radius:8px;
+  font-size:13px;
+  margin:18px 0;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.stat {
+  background:#1e293b;
+  padding:15px;
+  border-radius:9px;
+}
+.stat strong {
+  display:block;
+  font-size:23px;
+  color:#38bdf8;
+}
+.stat span { color:#94a3b8; font-size:12px; }
+input,select {
+  width:100%;
+  padding:12px;
+  margin:7px 0;
+  background:#1e293b;
+  color:white;
+  border:1px solid #475569;
+  border-radius:7px;
+}
+h2 { font-size:18px; margin-top:25px; }
+.tablewrap {
+  overflow-x:auto;
+  background:#1e293b;
+  border-radius:9px;
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  white-space:nowrap;
+}
+th,td {
+  padding:12px 10px;
+  text-align:left;
+  border-bottom:1px solid #334155;
+}
+th { color:#38bdf8; }
+.good { color:#4ade80; }
+.bad { color:#f87171; }
+button {
+  background:#0284c7;
+  color:white;
+  padding:12px;
+  border:0;
+  border-radius:7px;
+  width:100%;
+  margin-top:8px;
+  font-weight:bold;
+}
+footer {
+  margin-top:25px;
+  color:#64748b;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<h1>📡 MY STOCK RADAR</h1>
+<div class="subtitle">US & Canadian Momentum Stock Scanner</div>
+
+<div class="notice">
+⚠️ Demo dashboard: figures below are sample data,
+not live market information. Live data integration
+will be added in a later version.
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <strong id="total">6</strong>
+    <span>Stocks tracked</span>
+  </div>
+  <div class="stat">
+    <strong id="strong">4</strong>
+    <span>Strong momentum (demo)</span>
+  </div>
+  <div class="stat">
+    <strong>US + CA</strong>
+    <span>Markets covered</span>
+  </div>
+  <div class="stat">
+    <strong>2–8 Weeks</strong>
+    <span>Trading horizon</span>
+  </div>
+</div>
+
+<h2>🔎 Stock Scanner</h2>
+
+<input id="search" placeholder="Search ticker or company..."
+oninput="render()">
+
+<select id="market" onchange="render()">
+  <option value="All">All Markets</option>
+  <option value="US">United States</option>
+  <option value="CA">Canada</option>
+</select>
+
+<select id="sort" onchange="render()">
+  <option value="score">Highest momentum score</option>
+  <option value="growth">Highest sales growth</option>
+</select>
+
+<h2>📊 Watchlist</h2>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Stock</th>
+<th>Market</th>
+<th>Score</th>
+<th>Sales Growth</th>
+<th>EPS Growth</th>
+<th>50 DMA</th>
+<th>200 DMA</th>
+<th>Accumulation</th>
+</tr>
+</thead>
+<tbody id="stocks"></tbody>
+</table>
+</div>
+
+<h2>📌 Scanner Criteria</h2>
+<ul>
+<li>Price above $10</li>
+<li>Market capitalization above $2B</li>
+<li>Average daily volume above 400K</li>
+<li>Price above 20, 50 and 200 DMA</li>
+<li>Sales and earnings growth around 20%+</li>
+<li>Strong institutional accumulation</li>
+<li>Stocks forming a constructive base</li>
+</ul>
+
+<footer>
+My Stock Radar | Version 1.0<br>
+For research and educational purposes only.
+</footer>
+
+<script>
+const data = [
+ {s:"NVDA",m:"US",score:94,sales:62,eps:55,d50:"Above",d200:"Above",acc:"Strong"},
+ {s:"APP",m:"US",score:88,sales:35,eps:42,d50:"Above",d200:"Above",acc:"Strong"},
+ {s:"SEZL",m:"US",score:86,sales:40,eps:30,d50:"Above",d200:"Above",acc:"Strong"},
+ {s:"ETON",m:"US",score:82,sales:28,eps:25,d50:"Above",d200:"Above",acc:"Positive"},
+ {s:"SHOP",m:"CA",score:79,sales:25,eps:22,d50:"Above",d200:"Above",acc:"Positive"},
+ {s:"CLS",m:"CA",score:76,sales:30,eps:35,d50:"Above",d200:"Below",acc:"Mixed"}
+];
+
+function render() {
+ const q=document.getElementById("search").value.toUpperCase();
+ const market=document.getElementById("market").value;
+ const sort=document.getElementById("sort").value;
+
+ let rows=data.filter(x =>
+   x.s.includes(q) &&
+   (market==="All" || x.m===market)
+ );
+
+ rows.sort((a,b)=>sort==="score"?
+   b.score-a.score:b.sales-a.sales);
+
+ document.getElementById("stocks").innerHTML=rows.map(x=>`
+ <tr>
+ <td><b>${x.s}</b></td>
+ <td>${x.m}</td>
+ <td class="good">${x.score}</td>
+ <td>${x.sales}%</td>
+ <td>${x.eps}%</td>
+ <td class="good">${x.d50}</td>
+ <td class="${x.d200==="Above"?"good":"bad"}">${x.d200}</td>
+ <td>${x.acc}</td>
+ </tr>
+ `).join("");
+
+ document.getElementById("total").textContent=rows.length;
+ document.getElementById("strong").textContent=
+ rows.filter(x=>x.score>=80).length;
+}
+render();
+</script>
+</body>
+</html>
