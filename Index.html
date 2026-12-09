@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Stock Radar</title>
+<style>
+body {
+  margin: 0;
+  padding: 18px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+h1 {color:#56d6a0}
+.sub {color:#aab6c8}
+.card {
+  background:#1d293b;
+  padding:16px;
+  margin:14px 0;
+  border-radius:12px;
+}
+.tag {
+  color:#56d6a0;
+  font-weight:bold;
+}
+button {
+  background:#56d6a0;
+  border:0;
+  padding:12px 18px;
+  border-radius:8px;
+  font-weight:bold;
+}
+input {
+  padding:12px;
+  width:65%;
+  border-radius:7px;
+  border:0;
+}
+</style>
+</head>
+<body>
+
+<h1>MY STOCK RADAR</h1>
+<p class="sub">US & Canadian Swing Trading Dashboard</p>
+
+<div class="card">
+<h3>Market Overview</h3>
+<p>NASDAQ: <span class="tag">Connect data next</span></p>
+<p>S&P 500: <span class="tag">Connect data next</span></p>
+<p>TSX: <span class="tag">Connect data next</span></p>
+</div>
+
+<div class="card">
+<h3>Stock Watchlist</h3>
+<input id="ticker" placeholder="Enter ticker (e.g. NVDA)">
+<button onclick="addStock()">Add</button>
+<ul id="stocks"></ul>
+</div>
+
+<div class="card">
+<h3>Accumulation / Distribution</h3>
+<p>Institutional buying signals: Coming soon</p>
+<p>Volume analysis: Coming soon</p>
+<p>Relative strength: Coming soon</p>
+</div>
+
+<div class="card">
+<h3>Breakout Candidates</h3>
+<p>Stocks approaching breakout: Coming soon</p>
+</div>
+
+<div class="card">
+<h3>Trading Strategy</h3>
+<p>Entry: To be calculated</p>
+<p>Stop Loss: To be calculated</p>
+<p>Profit Targets: To be calculated</p>
+</div>
+
+<script>
+function addStock() {
+  const input = document.getElementById("ticker");
+  const ticker = input.value.trim().toUpperCase();
+  if (!ticker) return;
+  const li = document.createElement("li");
+  li.textContent = ticker;
+  document.getElementById("stocks").appendChild(li);
+  input.value = "";
+}
+</script>
+
+</body>
+</html>
