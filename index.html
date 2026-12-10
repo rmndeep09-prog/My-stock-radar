@@ -8,213 +8,271 @@
 <title>My Stock Radar</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101827;color:#e5e7eb;font-family:Arial,sans-serif}
-h1{color:#38bdf8;margin-bottom:4px}
-small,.muted{color:#94a3b8}
-.panel{background:#1e293b;padding:15px;border-radius:12px;margin:14px 0}
-input{width:100%;padding:13px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;font-size:16px}
-button{padding:12px;background:#0284c7;color:white;border:0;border-radius:8px;font-weight:bold}
-.actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-.actions button{flex:1}
+body{margin:0;background:#0b1220;color:#e8edf7;font-family:Arial,sans-serif;padding:16px}
+header{padding:12px 0 20px}
+h1{color:#38bdf8;margin:0;font-size:27px}
+.sub{color:#94a3b8;font-size:13px;margin-top:7px}
+.panel{background:#152238;border:1px solid #263852;border-radius:12px;padding:15px;margin:12px 0}
+h2{font-size:17px;margin:0 0 12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#1e293b;padding:14px;border-radius:10px}
+.stat{background:#1d304a;border-radius:9px;padding:13px}
+.stat small{color:#94a3b8}
 .stat strong{display:block;font-size:21px;margin-top:7px}
-.good{color:#4ade80}.bad{color:#f87171}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:11px 7px;border-bottom:1px solid #334155}
-th{color:#38bdf8}
+input,button{padding:12px;border-radius:8px;border:0;font-size:14px}
+input{background:#0b1729;color:white;border:1px solid #354966;min-width:0;width:100%}
+button{background:#0284c7;color:white;font-weight:bold;cursor:pointer}
+.add{display:flex;gap:8px}
+.add input{flex:1}
+table{width:100%;border-collapse:collapse;min-width:540px;font-size:13px}
+th,td{padding:12px 8px;text-align:left;border-bottom:1px solid #304159}
+th{color:#94a3b8}
+.green{color:#4ade80}
+.red{color:#fb7185}
+.muted{color:#94a3b8}
 .tablewrap{overflow-x:auto}
-#status{font-size:13px;margin-top:10px}
-footer{color:#64748b;font-size:12px;margin-top:25px}
+.remove{background:#71343e;padding:6px 9px}
+#status{color:#94a3b8;font-size:13px}
+.note{font-size:12px;color:#94a3b8;line-height:1.6}
+footer{text-align:center;color:#64748b;font-size:12px;padding:20px}
 </style>
 </head>
 <body>
 
-<h1>📡 MY STOCK RADAR</h1>
-<small>US & Canadian Stock Market Dashboard</small>
+<header>
+<h1>MY STOCK RADAR</h1>
+<div class="sub">US & Canadian Stock Market Scanner</div>
+</header>
 
 <div class="panel">
-  <b>🔎 Find a stock</b>
-  <p class="muted">Enter a ticker symbol, for example NVDA or AAPL.</p>
-  <input id="symbol" value="NVDA" placeholder="Enter stock ticker">
-  <div class="actions">
-    <button onclick="loadStock()">Search Stock</button>
-    <button onclick="loadStock('NVDA')">NVDA</button>
-    <button onclick="loadStock('AAPL')">AAPL</button>
-  </div>
-  <div id="status">Ready to connect.</div>
-</div>
-
-<h2>📊 Stock Overview</h2>
+<h2>Market Watch</h2>
 <div class="stats">
-  <div class="stat">
-    <small>Stock price</small>
-    <strong id="price">--</strong>
-  </div>
-  <div class="stat">
-    <small>Daily change</small>
-    <strong id="change">--</strong>
-  </div>
-  <div class="stat">
-    <small>50-day average</small>
-    <strong id="dma50">--</strong>
-  </div>
-  <div class="stat">
-    <small>200-day average</small>
-    <strong id="dma200">--</strong>
-  </div>
-  <div class="stat">
-    <small>Daily volume</small>
-    <strong id="volume">--</strong>
-  </div>
-  <div class="stat">
-    <small>Market capitalization</small>
-    <strong id="cap">--</strong>
-  </div>
+<div class="stat">
+<small>Stocks Tracking</small>
+<strong id="count">0</strong>
+</div>
+<div class="stat">
+<small>Gainers</small>
+<strong id="gainers" class="green">0</strong>
+</div>
+<div class="stat">
+<small>Losers</small>
+<strong id="losers" class="red">0</strong>
+</div>
+<div class="stat">
+<small>Last Updated</small>
+<strong id="updated" style="font-size:14px">--</strong>
+</div>
+</div>
 </div>
 
 <div class="panel">
-  <h3>📈 Technical Position</h3>
-  <p id="trend">Search a stock to see its trend.</p>
-  <p class="muted" id="details"></p>
+<h2>Add Stocks to Watchlist</h2>
+<div class="add">
+<input id="symbol" placeholder="Example: NVDA or SHOP.TO">
+<button onclick="addStock()">ADD</button>
+</div>
+<p class="note">Enter a US ticker or a Canadian ticker supported by your data provider.</p>
 </div>
 
-<h2>⭐ Watchlist</h2>
-<div class="panel tablewrap">
+<div class="panel">
+<h2>Your Stock Watchlist</h2>
+<button onclick="refreshAll()">↻ Refresh Prices</button>
+<p id="status">Connecting to live market data...</p>
+<div class="tablewrap">
 <table>
 <thead>
-<tr><th>Symbol</th><th>Price</th><th>Change</th><th>50 DMA</th></tr>
+<tr>
+<th>Symbol</th>
+<th>Price</th>
+<th>Change %</th>
+<th>Volume</th>
+<th>Day Low</th>
+<th>Day High</th>
+<th>Action</th>
+</tr>
 </thead>
-<tbody id="watchlist">
-<tr><td colspan="4">No stocks loaded yet.</td></tr>
+<tbody id="stocks">
+<tr><td colspan="7">Loading stocks...</td></tr>
 </tbody>
 </table>
 </div>
+</div>
 
-<footer>
-My Stock Radar v2.0<br>
-Market data provided by Financial Modeling Prep.<br>
-Quotes may be delayed. For research purposes only.
-</footer>
+<div class="panel">
+<h2>Momentum Radar</h2>
+<p class="note">Stocks with positive daily movement are highlighted as daily gainers. This is a preliminary momentum signal, not a confirmed breakout.</p>
+<div id="momentum">Waiting for stock data...</div>
+</div>
+
+<div class="panel">
+<h2>Technical & Institutional Analysis</h2>
+<p class="note">
+Next data upgrade:
+<br>• 20, 50 and 200-day moving averages
+<br>• Relative strength and price momentum
+<br>• Sales and earnings growth
+<br>• Accumulation and distribution
+<br>• Institutional buying activity
+<br>• Entry prices, stop losses and profit targets
+</p>
+<p class="muted">These indicators are not yet calculated. They will be connected to additional market data in the next upgrade.</p>
+</div>
+
+<footer>MY STOCK RADAR · Powered by Financial Modeling Prep</footer>
 
 <script>
 const API = "https://winter-rain-51ba.rmndeep09.workers.dev/";
-let watch = [];
 
-async function getQuote(symbol) {
-  const response = await fetch(
-    API + "?symbol=" + encodeURIComponent(symbol)
-  );
-  const result = await response.json();
+let watchlist = JSON.parse(
+ localStorage.getItem("radarStocks") ||
+ '["NVDA","AAPL","MSFT","AMZN","META","GOOGL","TSLA","SHOP.TO","RY.TO","TD.TO"]'
+);
 
-  if (!response.ok || result.error) {
-    throw new Error(result.error || "Data request failed");
+let quotes = {};
+
+function saveList(){
+ localStorage.setItem("radarStocks",JSON.stringify(watchlist));
+}
+
+async function getQuote(symbol){
+ const response = await fetch(
+  API + "?symbol=" + encodeURIComponent(symbol)
+ );
+ if(!response.ok) throw new Error("Data error");
+ const result = await response.json();
+ if(result.error) throw new Error(result.error);
+ if(!result.data || !result.data.length)
+  throw new Error("No quote available");
+ return result.data[0];
+}
+
+function formatNumber(value){
+ return Number(value || 0).toLocaleString("en-US");
+}
+
+function addStock(){
+ const input=document.getElementById("symbol");
+ const symbol=input.value.trim().toUpperCase();
+
+ if(!/^[A-Z0-9.^-]{1,12}$/.test(symbol)){
+  alert("Enter a valid ticker symbol");
+  return;
+ }
+
+ if(watchlist.includes(symbol)){
+  alert("Stock already in watchlist");
+  return;
+ }
+
+ watchlist.push(symbol);
+ saveList();
+ input.value="";
+ refreshAll();
+}
+
+function removeStock(symbol){
+ watchlist=watchlist.filter(s=>s!==symbol);
+ saveList();
+ delete quotes[symbol];
+ render();
+}
+
+async function refreshAll(){
+ const status=document.getElementById("status");
+ status.textContent="Loading live prices...";
+
+ const results=await Promise.allSettled(
+  watchlist.map(async symbol=>{
+   const quote=await getQuote(symbol);
+   quotes[symbol]=quote;
+   return symbol;
+  })
+ );
+
+ render();
+
+ const failed=results.filter(r=>r.status==="rejected").length;
+ const successful=results.length-failed;
+
+ status.textContent=successful+" stocks loaded successfully"+
+  (failed ? " · "+failed+" unavailable. Check symbols or data access." : " · All updated.");
+
+ document.getElementById("updated").textContent=
+  new Date().toLocaleTimeString([],{
+   hour:"2-digit",minute:"2-digit"
+  });
+}
+
+function render(){
+ const tbody=document.getElementById("stocks");
+ tbody.innerHTML="";
+
+ let gain=0,loss=0;
+ let loaded=0;
+
+ watchlist.forEach(symbol=>{
+  const q=quotes[symbol];
+  const tr=document.createElement("tr");
+
+  if(!q){
+   tr.innerHTML="<td>"+symbol+"</td><td colspan='5' class='muted'>Waiting for quote</td><td><button class='remove' onclick='removeStock(\""+symbol+"\")'>X</button></td>";
+   tbody.appendChild(tr);
+   return;
   }
 
-  if (!Array.isArray(result.data) || !result.data.length) {
-    throw new Error("No quote found for " + symbol);
-  }
+  loaded++;
+  const change=Number(q.changePercentage||0);
+  if(change>0)gain++;
+  if(change<0)loss++;
 
-  return result.data[0];
+  const cls=change>=0?"green":"red";
+
+  const cells=[
+   symbol,
+   "$"+Number(q.price||0).toFixed(2),
+   (change>0?"+":"")+change.toFixed(2)+"%",
+   formatNumber(q.volume),
+   "$"+Number(q.dayLow||0).toFixed(2),
+   "$"+Number(q.dayHigh||0).toFixed(2)
+  ];
+
+  cells.forEach((value,index)=>{
+   const td=document.createElement("td");
+   td.textContent=value;
+   if(index===2)td.className=cls;
+   tr.appendChild(td);
+  });
+
+  const action=document.createElement("td");
+  const btn=document.createElement("button");
+  btn.textContent="X";
+  btn.className="remove";
+  btn.onclick=()=>removeStock(symbol);
+  action.appendChild(btn);
+  tr.appendChild(action);
+  tbody.appendChild(tr);
+ });
+
+ document.getElementById("count").textContent=loaded;
+ document.getElementById("gainers").textContent=gain;
+ document.getElementById("losers").textContent=loss;
+
+ const movers=watchlist
+  .filter(s=>quotes[s])
+  .sort((a,b)=>Number(quotes[b].changePercentage||0)-
+                Number(quotes[a].changePercentage||0))
+  .slice(0,5);
+
+ document.getElementById("momentum").innerHTML=movers.length?
+  movers.map(s=>{
+   const q=quotes[s];
+   const c=Number(q.changePercentage||0);
+   return "<p><b>"+s+"</b> — <span class='"+(c>=0?"green":"red")+"'>"+
+    (c>0?"+":"")+c.toFixed(2)+"%</span></p>";
+  }).join(""):"No data available";
 }
 
-function money(value) {
-  return Number.isFinite(Number(value))
-    ? "$" + Number(value).toLocaleString("en-US",{maximumFractionDigits:2})
-    : "--";
-}
-
-function compact(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return "--";
-  if (n >= 1e12) return (n/1e12).toFixed(2)+"T";
-  if (n >= 1e9) return (n/1e9).toFixed(2)+"B";
-  if (n >= 1e6) return (n/1e6).toFixed(2)+"M";
-  return n.toLocaleString();
-}
-
-async function loadStock(value) {
-  const symbol = (value || document.getElementById("symbol").value)
-    .trim().toUpperCase();
-
-  if (!symbol) return;
-
-  document.getElementById("symbol").value = symbol;
-  document.getElementById("status").textContent = "Loading " + symbol + "...";
-
-  try {
-    const q = await getQuote(symbol);
-
-    document.getElementById("price").textContent = money(q.price);
-
-    const change = Number(q.changePercentage);
-    const changeEl = document.getElementById("change");
-    changeEl.textContent = Number.isFinite(change)
-      ? change.toFixed(2)+"%"
-      : "--";
-    changeEl.className = Number.isFinite(change)
-      ? (change >= 0 ? "good" : "bad") : "";
-
-    document.getElementById("dma50").textContent = money(q.priceAvg50);
-    document.getElementById("dma200").textContent = money(q.priceAvg200);
-    document.getElementById("volume").textContent = compact(q.volume);
-    document.getElementById("cap").textContent = compact(q.marketCap);
-
-    let trend = "Trend unavailable";
-    if (Number.isFinite(Number(q.priceAvg50)) &&
-        Number.isFinite(Number(q.priceAvg200))) {
-      trend = q.price > q.priceAvg50 && q.price > q.priceAvg200
-        ? "Above both 50-day and 200-day averages"
-        : q.price < q.priceAvg50 && q.price < q.priceAvg200
-        ? "Below both 50-day and 200-day averages"
-        : "Mixed trend: between moving averages";
-    }
-
-    document.getElementById("trend").textContent = trend;
-    document.getElementById("details").textContent =
-      (q.name || symbol) + " | " + (q.exchange || "Exchange unavailable");
-
-    document.getElementById("status").textContent =
-      "Successfully loaded " + symbol;
-
-    if (!watch.some(x => x.symbol === symbol)) {
-      watch.unshift({
-        symbol,
-        price:q.price,
-        change:q.changePercentage,
-        dma:q.priceAvg50
-      });
-      watch = watch.slice(0,10);
-    } else {
-      watch = watch.map(x => x.symbol === symbol ? {
-        symbol, price:q.price, change:q.changePercentage,
-        dma:q.priceAvg50
-      } : x);
-    }
-
-    renderWatchlist();
-
-  } catch(error) {
-    document.getElementById("status").textContent =
-      "Error: " + error.message;
-  }
-}
-
-function renderWatchlist() {
-  document.getElementById("watchlist").innerHTML =
-    watch.map(x => `
-      <tr>
-        <td><b>${x.symbol}</b></td>
-        <td>${money(x.price)}</td>
-        <td class="${Number(x.change)>=0?'good':'bad'}">
-          ${Number(x.change).toFixed(2)}%
-        </td>
-        <td>${money(x.dma)}</td>
-      </tr>
-    `).join("");
-}
-
-loadStock("NVDA");
+refreshAll();
 </script>
 </body>
 </html>
