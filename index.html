@@ -3,220 +3,139 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Stock Radar</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#e8edf7;font-family:Arial,sans-serif;padding:16px}
-header{padding:12px 0 20px}
-h1{color:#38bdf8;margin:0 0 8px}
-.sub{color:#94a3b8;font-size:13px}
-.panel{background:#151f30;padding:15px;border-radius:12px;margin:12px 0}
-input,button{padding:12px;border-radius:7px;border:1px solid #34445b;font-size:14px}
-input{background:#0b1220;color:white;width:65%}
-button{background:#0284c7;color:white;border:0;font-weight:bold;margin:3px}
-button.remove{background:#7f1d1d;padding:6px 10px}
-button:disabled{opacity:.5}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#0b1220;padding:12px;border-radius:8px}
-.stat small{color:#94a3b8}
-.stat strong{display:block;font-size:20px;margin-top:6px}
-table{width:100%;border-collapse:collapse;min-width:850px}
-th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #29364a;font-size:13px}
-th{color:#94a3b8}
-.green{color:#4ade80}
-.red{color:#fb7185}
-.tablewrap{overflow-x:auto}
-h2{font-size:17px;margin-top:0}
-footer{color:#64748b;font-size:12px;margin:20px 0}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 25px;
+  background: #0b1120; color: #e5e7eb;
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 1100px; margin: auto; }
+header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+h1 { margin:0; font-size:28px; }
+.subtitle { color:#94a3b8; margin-top:8px; }
+.search { display:flex; gap:8px; margin:30px 0; }
+input, button {
+  padding:13px; border-radius:8px; border:1px solid #334155;
+  font-size:15px;
+}
+input { background:#111c30; color:white; width:220px; }
+button { background:#2563eb; color:white; cursor:pointer; border:0; }
+button:hover { background:#1d4ed8; }
+.status { color:#94a3b8; margin-bottom:18px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:15px; }
+.card { background:#111c30; border:1px solid #263449; padding:20px; border-radius:12px; }
+.card h3 { color:#94a3b8; font-size:13px; font-weight:normal; margin:0 0 12px; }
+.value { font-size:25px; font-weight:bold; }
+.small { color:#94a3b8; font-size:13px; margin-top:8px; }
+.positive { color:#22c55e; }
+.negative { color:#ef4444; }
+.section { margin:30px 0 15px; font-size:19px; }
+footer { color:#64748b; font-size:12px; margin-top:35px; }
 </style>
 </head>
 <body>
+<div class="container">
 <header>
-<h1>📡 My Stock Radar</h1>
-<div class="sub">US & Canadian Stock Market Watchlist</div>
-<div class="sub" id="status">Ready</div>
+  <div>
+    <h1>📡 My Stock Radar</h1>
+    <div class="subtitle">US Stock Market Scanner</div>
+  </div>
+  <div id="exchange">NASDAQ / NYSE</div>
 </header>
 
-<div class="panel">
-<h2>Stock Search</h2>
-<input id="symbol" placeholder="Enter ticker e.g. NVDA or SHOP.TO">
-<button onclick="addStock()">Add</button>
-<div style="margin-top:12px">
-<button onclick="quick('NVDA')">NVDA</button>
-<button onclick="quick('AAPL')">AAPL</button>
-<button onclick="quick('MSFT')">MSFT</button>
-<button onclick="refreshAll()">↻ Refresh</button>
-</div>
+<div class="search">
+  <input id="symbol" value="NVDA" placeholder="Enter ticker e.g. AAPL">
+  <button onclick="loadStock()">Search Stock</button>
 </div>
 
-<div class="panel">
-<h2>Market Watch</h2>
-<div class="stats">
-<div class="stat"><small>Stocks tracked</small><strong id="total">0</strong></div>
-<div class="stat"><small>Gainers</small><strong id="gainers" class="green">0</strong></div>
-<div class="stat"><small>Losers</small><strong id="losers" class="red">0</strong></div>
-<div class="stat"><small>Last updated</small><strong id="updated" style="font-size:14px">--</strong></div>
-</div>
+<div class="status" id="status">Ready to load stock data.</div>
+
+<div id="company"></div>
+
+<div class="section">Stock Overview</div>
+<div class="grid">
+  <div class="card"><h3>Current Price</h3><div class="value" id="price">—</div><div class="small" id="change">—</div></div>
+  <div class="card"><h3>Trading Volume</h3><div class="value" id="volume">—</div></div>
+  <div class="card"><h3>Market Capitalization</h3><div class="value" id="marketcap">—</div></div>
+  <div class="card"><h3>Exchange</h3><div class="value" id="exchangeName">—</div></div>
 </div>
 
-<div class="panel">
-<h2>Top 5 Daily Movers</h2>
-<div id="movers" class="sub">Loading stocks...</div>
+<div class="section">Technical Levels</div>
+<div class="grid">
+  <div class="card"><h3>50-Day Moving Average</h3><div class="value" id="ma50">—</div></div>
+  <div class="card"><h3>200-Day Moving Average</h3><div class="value" id="ma200">—</div></div>
+  <div class="card"><h3>52-Week High</h3><div class="value" id="high">—</div></div>
+  <div class="card"><h3>52-Week Low</h3><div class="value" id="low">—</div></div>
 </div>
 
-<div class="panel">
-<h2>My Watchlist</h2>
-<div class="tablewrap">
-<table>
-<thead>
-<tr>
-<th>Symbol</th><th>Price</th><th>Change %</th>
-<th>Volume</th><th>Day Low</th><th>Day High</th>
-<th>50 DMA</th><th>200 DMA</th><th>Trend</th><th>Action</th>
-</tr>
-</thead>
-<tbody id="stocks">
-<tr><td colspan="10">Loading...</td></tr>
-</tbody>
-</table>
+<footer>My Stock Radar · Data supplied by Financial Modeling Prep · US stocks only</footer>
 </div>
-</div>
-
-<footer>
-Data supplied by Financial Modeling Prep through your Cloudflare Worker.
-Moving averages are reference indicators, not buy signals.
-</footer>
 
 <script>
-const API="https://winter-rain-51ba.rmndeep09.workers.dev/";
-let symbols=JSON.parse(localStorage.getItem("radarStocks")||'["NVDA","AAPL","MSFT","AMZN","META","GOOGL","TSLA","SHOP.TO","RY.TO","TD.TO"]');
-let quotes={};
+const WORKER_URL = "https://winter-rain-51ba.rmnde09.workers.dev";
 
-function save(){
- localStorage.setItem("radarStocks",JSON.stringify(symbols));
-}
+async function loadStock() {
+  const symbol = document.getElementById("symbol").value.trim().toUpperCase();
+  const status = document.getElementById("status");
 
-async function getQuote(symbol){
- const response=await fetch(API+"?symbol="+encodeURIComponent(symbol));
- if(!response.ok) throw new Error("API error");
- const result=await response.json();
- if(result.data) return Array.isArray(result.data)?result.data[0]:result.data;
- return Array.isArray(result)?result[0]:result;
-}
-
-function money(v){
- return Number.isFinite(Number(v))?"$"+Number(v).toFixed(2):"--";
-}
-function number(v){
- return Number.isFinite(Number(v))?Number(v).toLocaleString():"--";
-}
-
-async function refreshAll(){
- const button=document.querySelector('button[onclick="refreshAll()"]');
- button.disabled=true;
- document.getElementById("status").textContent="Fetching market data...";
- quotes={};
-
- for(const symbol of symbols){
-  try{
-   const q=await getQuote(symbol);
-   quotes[symbol]=q;
-  }catch(e){
-   quotes[symbol]={error:true};
+  if (!/^[A-Z0-9.^-]{1,12}$/.test(symbol)) {
+    status.textContent = "Please enter a valid stock ticker.";
+    return;
   }
-  render();
- }
- document.getElementById("updated").textContent=new Date().toLocaleTimeString();
- document.getElementById("status").textContent="Refresh complete";
- button.disabled=false;
- render();
-}
 
-function render(){
- const valid=Object.values(quotes).filter(q=>!q.error);
- const gainers=valid.filter(q=>Number(q.changePercentage)>0).length;
- const losers=valid.filter(q=>Number(q.changePercentage)<0).length;
+  status.textContent = "Loading " + symbol + " data...";
+  document.getElementById("company").textContent = "";
 
- document.getElementById("total").textContent=symbols.length;
- document.getElementById("gainers").textContent=gainers;
- document.getElementById("losers").textContent=losers;
+  try {
+    const response = await fetch(WORKER_URL + "/?symbol=" + encodeURIComponent(symbol));
+    const result = await response.json();
 
- const tbody=document.getElementById("stocks");
- tbody.innerHTML="";
+    if (!response.ok) throw new Error(result.error || "Request failed");
+    if (!result.data || !result.data.length) throw new Error("No stock data found.");
 
- symbols.forEach(s=>{
-  const q=quotes[s];
-  const tr=document.createElement("tr");
+    const stock = result.data[0];
+    const money = value => value == null ? "—" :
+      "$" + Number(value).toLocaleString("en-US", {maximumFractionDigits:2});
+    const number = value => value == null ? "—" :
+      Number(value).toLocaleString("en-US");
+    const compact = value => value == null ? "—" :
+      "$" + (Number(value)/1e9).toFixed(2) + "B";
 
-  if(!q){
-   tr.innerHTML=`<td>${s}</td><td colspan="9">Loading...</td>`;
-  }else if(q.error){
-   tr.innerHTML=`<td>${s}</td><td colspan="8">Data unavailable</td><td></td>`;
-  }else{
-   const change=Number(q.changePercentage);
-   const color=change>=0?"green":"red";
-   const price=Number(q.price);
-   const ma50=Number(q.priceAvg50);
-   const ma200=Number(q.priceAvg200);
-   let trend="Unavailable";
+    document.getElementById("company").innerHTML =
+      "<h2>" + stock.name + " (" + stock.symbol + ")</h2>";
 
-   if(Number.isFinite(price)&&Number.isFinite(ma50)&&Number.isFinite(ma200)){
-    trend=price>ma50&&price>ma200?"Above both":
-          price<ma50&&price<ma200?"Below both":"Mixed";
-   }
+    document.getElementById("price").textContent = money(stock.price);
 
-   tr.innerHTML=`
-   <td><b>${s}</b></td>
-   <td>${money(q.price)}</td>
-   <td class="${color}">${Number.isFinite(change)?change.toFixed(2)+"%":"--"}</td>
-   <td>${number(q.volume)}</td>
-   <td>${money(q.dayLow)}</td>
-   <td>${money(q.dayHigh)}</td>
-   <td>${money(q.priceAvg50)}</td>
-   <td>${money(q.priceAvg200)}</td>
-   <td>${trend}</td>
-   <td><button class="remove" onclick="removeStock('${s}')">Remove</button></td>`;
+    const change = Number(stock.change);
+    const changePercent = Number(stock.changePercentage);
+    const changeElement = document.getElementById("change");
+    changeElement.textContent =
+      (change >= 0 ? "+" : "") + money(change) + " (" +
+      (changePercent >= 0 ? "+" : "") + changePercent.toFixed(2) + "%)";
+    changeElement.className = "small " + (change >= 0 ? "positive" : "negative");
+
+    document.getElementById("volume").textContent = number(stock.volume);
+    document.getElementById("marketcap").textContent = compact(stock.marketCap);
+    document.getElementById("exchangeName").textContent = stock.exchange || "—";
+    document.getElementById("ma50").textContent = money(stock.priceAvg50);
+    document.getElementById("ma200").textContent = money(stock.priceAvg200);
+    document.getElementById("high").textContent = money(stock.yearHigh);
+    document.getElementById("low").textContent = money(stock.yearLow);
+
+    status.textContent = "Successfully loaded " + symbol + ".";
+  } catch (error) {
+    status.textContent = "Could not load stock data: " + error.message;
   }
-  tbody.appendChild(tr);
- });
-
- const movers=valid.sort((a,b)=>
-  Math.abs(Number(b.changePercentage)||0)-Math.abs(Number(a.changePercentage)||0)
- ).slice(0,5);
-
- document.getElementById("movers").innerHTML=movers.length?
- movers.map(q=>`<div style="padding:7px 0">${q.symbol}: <b class="${Number(q.changePercentage)>=0?'green':'red'}">${Number(q.changePercentage).toFixed(2)}%</b></div>`).join("")
- :"No market data available yet";
 }
 
-function addStock(){
- const input=document.getElementById("symbol");
- const s=input.value.trim().toUpperCase();
- if(!s||symbols.includes(s))return;
- symbols.push(s);
- save();
- input.value="";
- refreshAll();
-}
-
-function quick(s){
- document.getElementById("symbol").value=s;
- addStock();
-}
-
-function removeStock(s){
- symbols=symbols.filter(x=>x!==s);
- delete quotes[s];
- save();
- render();
-}
-
-document.getElementById("symbol").addEventListener("keydown",e=>{
- if(e.key==="Enter")addStock();
+document.getElementById("symbol").addEventListener("keydown", event => {
+  if (event.key === "Enter") loadStock();
 });
 
-refreshAll();
+loadStock();
 </script>
 </body>
 </html>
