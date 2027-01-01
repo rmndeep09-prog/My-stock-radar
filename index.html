@@ -131,6 +131,49 @@ async function loadStock() {
   }
 }
 
+async function loadMarketOverview() {
+  const symbols = ["SPY", "QQQ", "DIA"];
+
+  for (const symbol of symbols) {
+    try {
+      const response = await fetch(
+        WORKER_URL + "/?symbol=" + symbol
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.data || !result.data.length) {
+        throw new Error("Data unavailable");
+      }
+
+      const stock = result.data[0];
+      const price = document.getElementById(
+        symbol.toLowerCase() + "Price"
+      );
+      const change = document.getElementById(
+        symbol.toLowerCase() + "Change"
+      );
+
+      price.textContent = "$" + Number(stock.price).toFixed(2);
+
+      const percentage = Number(stock.changePercentage);
+      change.textContent =
+        (percentage >= 0 ? "+" : "") +
+        percentage.toFixed(2) + "% today";
+
+      change.className =
+        "small " + (percentage >= 0 ? "positive" : "negative");
+
+    } catch (error) {
+      document.getElementById(
+        symbol.toLowerCase() + "Price"
+      ).textContent = "Unavailable";
+    }
+  }
+}
+
+loadMarketOverview();
+
 document.getElementById("symbol").addEventListener("keydown", event => {
   if (event.key === "Enter") loadStock();
 });
